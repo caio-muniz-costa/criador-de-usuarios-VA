@@ -1,187 +1,136 @@
 # Criador de Usuários - Volvo Academy
 
-## Descrição
+Automatiza o cadastro de usuários na plataforma **Volvo Academy** com **Python** e **Selenium**.
 
-Este projeto automatiza o processo de criação de usuários na plataforma **Volvo Academy** utilizando **Python** e **Selenium**.
-
-Após realizar o login na plataforma, o script navega automaticamente até a tela de cadastro de usuários, preenche todos os campos obrigatórios e salva o novo usuário.
-
-Os dados do usuário são inseridos em um único bloco de texto, sendo convertidos automaticamente em variáveis utilizadas pelo script.
+O script lê os pedidos enviados pelo Microsoft Forms (via Power Automate) na caixa funcional **dc@volvo.com**, preenche o formulário da plataforma, salva o usuário e registra o cadastro numa planilha compartilhada no SharePoint.
 
 ---
 
 ## Funcionalidades
 
-- Login automático na Volvo Academy
-- Navegação automática até a página de criação de usuários
-- Leitura de um bloco de texto contendo os dados do usuário
-- Conversão automática do texto em um dicionário
-- Preenchimento automático de todos os campos do formulário
-- Seleção automática do tipo de usuário
-- Marcação da opção **Enviar senha por e-mail**
-- Exibição do cadastro completo
-- Salvamento do usuário
+- Leitura automática dos e-mails "Criação de Usuário - (Nome)" no Outlook
+- Modo manual: colar os dados no terminal
+- Login automático e preenchimento de todos os campos do formulário
+- Cargo e nível definidos automaticamente para e-mails `@volvo.com` e `@consultant.volvo.com` (BRA – Colaborador Volvo Brasil · Volvo Fábrica)
+- Menu de Private Importers e Market Companies para os demais casos
+- Senha temporária aleatória para cada usuário, enviada pela própria plataforma
+- Registro em CSV compartilhado e aviso de duplicados (e-mail, ID Volvo/CPF ou nome de usuário)
+- E-mails processados movidos para a pasta **10. Usuários Processados**
+- Navegador visível ou oculto e confirmações configuráveis no `.env`
 
 ---
 
-## Tecnologias utilizadas
+## Requisitos
 
+- Windows com **Outlook clássico** aberto e com acesso à caixa dc@volvo.com (o Novo Outlook não é compatível)
+- Microsoft Edge
 - Python 3
-- Selenium
-- python-dotenv
-- Microsoft Edge WebDriver
+- Pasta do projeto no SharePoint sincronizada pelo OneDrive
 
 ---
 
 ## Instalação
 
-Clone o repositório:
-
 ```bash
-git clone <URL_DO_REPOSITORIO>
+git clone https://github.com/caio-muniz-costa/criador-de-usuarios-VA.git
+cd criador-de-usuarios-VA
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+pip install pywin32
 ```
 
-Entre na pasta do projeto:
-
-```bash
-cd CriarUsuariosVA
-```
-
-Instale as dependências:
-
-```bash
-pip install selenium python-dotenv
-```
+O Selenium baixa automaticamente o driver compatível com o Edge.
 
 ---
 
 ## Arquivo `.env`
 
-Crie um arquivo chamado `.env` na raiz do projeto.
-
-Exemplo:
+Crie um arquivo `.env` na pasta do projeto. Ele **não** deve ir para o repositório (já está no `.gitignore`).
 
 ```env
+# Obrigatórias
 usuarioadm=seu.usuario
 senha=sua_senha
+arquivo_registro=%USERPROFILE%\Volvo Group\Volvo Academy Brazil - Reference\09. VPS\01. Jornada VPS\01. Kaizens Volvo Academy\Kaizens 2026\Caio Muniz\QK - Criador de Usuários VA - Python\registro_usuarios.csv
+
+# Opcionais (valores padrão entre parênteses)
+caixa_funcional=dc@volvo.com          # (dc@volvo.com)
+assunto_email=Criação de Usuário      # (Criação de Usuário)
+navegador_visivel=sim                 # nao = Edge roda oculto
+confirmar_usuario=sim                 # nao = usa o usuário sugerido sem perguntar
+confirmar_email=sim                   # nao = cadastra cada e-mail sem perguntar c/p/e
+confirmar_salvar=sim                  # nao = salva sem perguntar
 ```
 
-Essas credenciais serão utilizadas para realizar o login automaticamente.
+Para achar o caminho do `arquivo_registro`, clique com o botão direito na pasta sincronizada e escolha **Copiar como caminho**. Troque o início `C:\Users\<seu usuário>` por `%USERPROFILE%`.
 
 ---
 
-## Como utilizar
+## Como usar
 
-Execute o script:
+Dê dois cliques em **`Criar Usuarios.bat`**, ou rode no terminal:
 
 ```bash
 python main.py
 ```
 
-O programa solicitará que seja colado um bloco de informações.
+1. Escolha **1** para ler os e-mails ou **2** para colar os dados.
+2. Confira o resumo "DADOS LIDOS".
+3. Confirme o nome de usuário sugerido (`nome.sobrenome`).
+4. Para e-mails fora da Volvo, escolha o tipo e o país.
+5. Revise o formulário (na tela ou no terminal, se o navegador estiver oculto) e salve.
 
-Exemplo:
+Quando o usuário é criado, o e-mail vai para **10. Usuários Processados** e uma linha é gravada no `registro_usuarios.csv`. E-mails pulados ou não salvos continuam na Caixa de Entrada e aparecem de novo na próxima execução.
+
+Só são lidos e-mails cujo assunto **começa** com o texto de `assunto_email`; respostas (RE:) e encaminhamentos (ENC:) são ignorados. Os e-mails não podem estar criptografados: no Power Automate, use a etiqueta **Confidential\No Encryption**.
+
+---
+
+## Formato dos dados
+
+Um campo por linha. O valor pode estar na mesma linha do rótulo ou na linha de baixo:
 
 ```text
 Nome: João Silva
 Email: joao.silva@volvo.com
 Telefone: (41) 99999-9999
-ID VOLVO/CPF: A123456
+ID Volvo: A123456
 Gestor: Carlos Souza
 E-mail do Gestor: carlos.souza@volvo.com
-Data admissão: 01/06/2026
+Data de admissão: 2026-06-01
 Setor: Engenharia de Manutenção
+Cargo anterior: Analista
+Data de mudança de cargo: 2026-10-01
 ```
 
-Após colar todas as informações, pressione **ENTER** duas vezes.
-
-O script irá:
-
-1. Ler os dados
-2. Converter as informações em variáveis
-3. Realizar login na plataforma
-4. Abrir a tela de criação de usuários
-5. Preencher todos os campos automaticamente
-6. Salvar o cadastro
-
----
-
-## Estrutura esperada dos dados
-
-O texto informado deve seguir o seguinte formato:
-
-```text
-Nome:
-Email:
-Telefone:
-ID VOLVO/CPF:
-Gestor:
-E-mail do Gestor:
-Data admissão:
-Setor:
-```
-
-A ordem das informações pode ser alterada, desde que os nomes dos campos permaneçam os mesmos.
-
----
-
-## Campos preenchidos automaticamente
-
-- Nome
-- E-mail
-- Tipo de usuário
-- Senha
-- Confirmação da senha
-- CPF / ID Volvo
-- Gestor
-- E-mail do gestor
-- Telefone
-- Setor
-- Data de admissão
-- Enviar senha por e-mail
-- Cadastro completo
-- Salvar usuário
+Datas no formato do Forms (`AAAA-MM-DD`); o script converte para `DD/MM/AAAA`.
 
 ---
 
 ## Estrutura do projeto
 
 ```text
-CriarUsuariosVA/
-│
+criador-de-usuarios-VA/
 ├── main.py
-├── .env
+├── Criar Usuarios.bat
+├── requirements.txt
 ├── README.md
-└── requirements.txt
+├── .env                 (não versionado)
+└── prints/              (prints de erro, não versionado)
 ```
-
----
-
-## Dependências
-
-Instale as dependências com:
-
-```bash
-pip install selenium python-dotenv
-```
-
-Além disso, é necessário possuir:
-
-- Microsoft Edge instalado
-- Microsoft Edge WebDriver compatível com a versão do navegador
 
 ---
 
 ## Observações
 
-- As credenciais de acesso não devem ser armazenadas diretamente no código. Utilize sempre o arquivo `.env`.
-- O script depende da estrutura atual da página da Volvo Academy. Alterações na interface da plataforma podem exigir ajustes nos seletores utilizados pelo Selenium.
-- Recomenda-se testar o script em um ambiente de homologação antes de utilizá-lo em produção.
+- O CSV de registro deve ser consultado pelo navegador (SharePoint). Aberto no Excel do computador, ele impede a gravação.
+- O registro só conhece usuários criados pelo script.
+- Alterações na interface da Volvo Academy podem exigir ajustes nos seletores do Selenium.
+- O guia completo de uso está em `guia_criador_usuarios_va.html`.
 
 ---
 
 ## Autor
 
 **Caio Muniz Costa**
-
-Projeto desenvolvido para automatizar o cadastro de usuários na plataforma Volvo Academy utilizando Python e Selenium.

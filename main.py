@@ -1,5 +1,6 @@
 from selenium import webdriver
 from selenium.webdriver.common.by import By
+from selenium.webdriver.edge.options import Options
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -50,13 +51,32 @@ COLUNAS_REGISTRO = [
     "gestor", "email_gestor", "setor", "data_admissao", "cargo", "nivel",
 ]
 
-# Caracteres especiais usados na senha temporária
-ESPECIAIS = "!@#$%&*?"
+# Caracteres especiais aceitos pela plataforma: ! @ # % & * ?
+# ($ e outros símbolos são recusados como "ambíguos")
+ESPECIAIS = "!@#%&*?"
+# Letras e números sem os que se confundem ao digitar (l, I, O, 0, 1)
+MAIUSCULAS = "ABCDEFGHJKLMNPQRSTUVWXYZ"
+MINUSCULAS = "abcdefghijkmnopqrstuvwxyz"
+NUMEROS = "23456789"
 
 URL_LOGIN = "https://volvoacademy.com.br/auth/signin"
 URL_CRIAR = "https://volvoacademy.com.br/users/create"
 
 PASTA_PRINTS = Path(__file__).parent / "prints"
+
+def ligado(variavel, padrao=True):
+    """Lê um switch sim/nao do .env."""
+    valor = (os.getenv(variavel) or "").strip().lower()
+    if not valor:
+        return padrao
+    return valor not in ("nao", "não", "n", "false", "0", "off")
+
+
+# Switches do .env (todos "sim" por padrão)
+NAVEGADOR_VISIVEL = ligado("navegador_visivel")   # nao = Edge oculto, sem janela
+CONFIRMAR_USUARIO = ligado("confirmar_usuario")   # nao = usa o usuário sugerido
+CONFIRMAR_EMAIL = ligado("confirmar_email")       # nao = cadastra sem perguntar c/p/e
+CONFIRMAR_SALVAR = ligado("confirmar_salvar")     # nao = salva sem perguntar
 
 
 # =====================================================
@@ -221,12 +241,12 @@ def escolher(pergunta, opcoes):
 def gerar_senha(tamanho=10):
     """10 caracteres com pelo menos 1 maiúscula, 1 minúscula, 1 número e 1 especial."""
     obrigatorios = [
-        secrets.choice(string.ascii_uppercase),
-        secrets.choice(string.ascii_lowercase),
-        secrets.choice(string.digits),
+        secrets.choice(MAIUSCULAS),
+        secrets.choice(MINUSCULAS),
+        secrets.choice(NUMEROS),
         secrets.choice(ESPECIAIS),
     ]
-    todos = string.ascii_letters + string.digits + ESPECIAIS
+    todos = MAIUSCULAS + MINUSCULAS + NUMEROS + ESPECIAIS
     resto = [secrets.choice(todos) for _ in range(tamanho - len(obrigatorios))]
     senha = obrigatorios + resto
     secrets.SystemRandom().shuffle(senha)
@@ -391,8 +411,11 @@ def definir_tipo(email):
 def escolher_usuario(nome):
     sugerido = normalizar(".".join(nome.split()))
     print(f"\nUsuário sugerido: {sugerido}")
-    resposta = input("Deseja utilizar este usuário? (s/n): ").strip().lower()
-    usuario = sugerido if resposta in ("", "s", "sim") else ""
+    if CONFIRMAR_USUARIO:
+        resposta = input("Deseja utilizar este usuário? (s/n): ").strip().lower()
+        usuario = sugerido if resposta in ("", "s", "sim") else ""
+    else:
+        usuario = sugerido
 
     while True:
         if not usuario:
@@ -402,6 +425,7 @@ def escolher_usuario(nome):
         if not achados:
             break
         mostrar_duplicados(achados)
+        print("Esse nome de usuário já foi usado. Escolha outro.")
         usuario = ""
 
     print(f"Usuário escolhido: {usuario}\n")
@@ -507,6 +531,51 @@ def marcar_processado(item, caixa):
 # =====================================================
 # NAVEGADOR
 # =====================================================
+
+def abrir_navegador():
+    opcoes = Options()
+    if not NAVEGADOR_VISIVEL:
+        opcoes.add_argument("--headless=new")
+        opcoes.add_argument("--window-size=1920,2400")  # tela alta para a print pegar o formulário
+        print("🕶️ Navegador oculto (navegador_visivel=nao).")
+    return webdriver.Edge(options=opcoes)
+
+
+def ler_valor_tela(driver, by, locator):
+    for campo in driver.find_elements(by, locator):
+        if campo.is_displayed():
+            return campo.get_attribute("value") or ""
+    return ""
+
+
+def ler_texto_tela(driver, seletor):
+    for el in driver.find_elements(By.CSS_SELECTOR, seletor):
+        if el.is_displayed() and el.text.strip():
+            return el.text.strip()
+    return ""
+
+
+def conferir_formulario(driver):
+    """Com o navegador oculto: mostra no terminal o que está preenchido na página."""
+    campos = [
+        ("Nome", By.CSS_SELECTOR, '[data-cy="user-name"]'),
+        ("E-mail", By.ID, "email"),
+        ("Usuário", By.CSS_SELECTOR, '[data-cy="username"]'),
+        ("ID Volvo/CPF", By.ID, "cpf"),
+        ("Gestor", By.CSS_SELECTOR, '[data-cy="empresa-input"]'),
+        ("E-mail gestor", By.CSS_SELECTOR, '[data-cy="filial-input"]'),
+        ("Telefone", By.CSS_SELECTOR, '[data-cy="celular"]'),
+        ("Setor", By.CSS_SELECTOR, '[data-cy="setor-input"]'),
+        ("Data admissão", By.NAME, "custom_fields[data_de_admisso_5155]"),
+        ("Mudança de cargo", By.NAME, "custom_fields[data_de_alterao_pa_6183]"),
+    ]
+    print("\n===== FORMULÁRIO PREENCHIDO =====")
+    for rotulo, by, locator in campos:
+        print(f"{rotulo}: {ler_valor_tela(driver, by, locator)}")
+    print(f"Cargo: {ler_texto_tela(driver, '.select2-selection__rendered')}")
+    print(f"Nível: {ler_texto_tela(driver, '.vue-treeselect__single-value')}")
+    print("=================================")
+
 
 def salvar_print(driver, nome):
     PASTA_PRINTS.mkdir(exist_ok=True)
@@ -778,10 +847,16 @@ def cadastrar(driver, d):
         salvar_print(driver, "erro_preenchimento")
         return False
 
-    print("\nTodos os campos preenchidos. Revise o formulário na tela.")
-    if escolher("Deseja salvar o usuário? (s/n): ", ("s", "n")) != "s":
-        print("Usuário não salvo.")
-        return False
+    if NAVEGADOR_VISIVEL:
+        print("\nTodos os campos preenchidos. Revise o formulário na tela.")
+    else:
+        conferir_formulario(driver)
+    if CONFIRMAR_SALVAR:
+        if escolher("Deseja salvar o usuário? (s/n): ", ("s", "n")) != "s":
+            print("Usuário não salvo.")
+            return False
+    else:
+        print("Salvando automaticamente (confirmar_salvar=nao)...")
 
     usuario_criado = salvar_formulario(driver, usuario)
     if not usuario_criado:
@@ -817,7 +892,7 @@ def main():
             return
         print(f"\n📬 {len(emails)} e-mail(s) pendente(s) encontrado(s).")
 
-    driver = webdriver.Edge()
+    driver = abrir_navegador()
     criados = 0
     try:
         fazer_login(driver)
@@ -835,11 +910,12 @@ def main():
                 dados = preparar(extrair_dados(ler_corpo(item)))
                 mostrar_resumo(dados)
 
-                acao = escolher("Cadastrar (c), pular (p) ou encerrar (e)? ", ("c", "p", "e"))
-                if acao == "e":
-                    break
-                if acao == "p":
-                    continue
+                if CONFIRMAR_EMAIL:
+                    acao = escolher("Cadastrar (c), pular (p) ou encerrar (e)? ", ("c", "p", "e"))
+                    if acao == "e":
+                        break
+                    if acao == "p":
+                        continue
 
                 if cadastrar(driver, dados):
                     criados += 1
@@ -855,7 +931,8 @@ def main():
 
         print(f"\n🏁 Fim. Usuários criados nesta execução: {criados}")
     finally:
-        input("\nPressione ENTER para fechar o navegador...")
+        if NAVEGADOR_VISIVEL:
+            input("\nPressione ENTER para fechar o navegador...")
         driver.quit()
 
 

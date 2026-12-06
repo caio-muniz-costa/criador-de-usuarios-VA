@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Criador de Usuários · VTLA</title>
+<style>
+:root{ --db:#202A44; --bk:#141414; --g1:#E1DFDD; --g2:#A7ABA9; --g3:#888B8D; --g4:#53565A; --ac:#2D606F; }
+*{ box-sizing:border-box; }
+html,body{ margin:0; background:#FFFFFF; }
+body{ font-family:"Volvo Novum","Volvo Novum 3.1",Arial,sans-serif; color:var(--bk); font-size:15px; line-height:1.45; }
+.page{ max-width:980px; margin:0 auto; padding:28px 40px 40px; }
+@media (max-width:640px){ .page{ padding:16px; } }
+.logo{ text-align:center; margin-bottom:22px; }
+.logo img{ width:120px; }
+.label{ color:var(--ac); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
+h1{ margin:6px 0; color:var(--db); font-size:30px; line-height:1.1; }
+.sub{ color:var(--g4); font-size:14px; max-width:680px; }
+.step{ margin-top:28px; }
+.step-head{ display:flex; gap:10px; align-items:center; padding-bottom:8px; border-bottom:1px solid var(--db); }
+.n{ flex:0 0 auto; width:26px; height:26px; border-radius:50%; background:var(--db); color:#FFFFFF; font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; }
+.step-head h2{ margin:0; font-size:16px; color:var(--db); }
+.hint{ font-size:13px; color:var(--g4); margin:10px 0; }
+h3{ font-size:14px; color:var(--db); margin:18px 0 6px; }
+code{ font-family:Consolas,"Courier New",monospace; font-size:12.5px; background:var(--g1); padding:1px 5px; }
+pre{ font-family:Consolas,"Courier New",monospace; font-size:12.5px; line-height:1.5; padding:12px; border:1.5px solid var(--g2); margin:8px 0; overflow-x:auto; white-space:pre; }
+pre code{ background:none; padding:0; }
+.box{ margin-top:14px; padding:14px 16px; font-size:14px; }
+.box.ok{ background:var(--db); color:#FFFFFF; }
+.box.err{ border:1.5px solid var(--db); border-top:6px solid var(--db); }
+.box.err strong{ color:var(--db); }
+.box.info{ background:var(--g1); }
+.box.warn{ background:#FFF2CC; color:#5C4500; border-left:6px solid #E0B000; }
+.box strong{ font-size:15px; }
+.box ul{ margin:8px 0 0; padding-left:20px; }
+.box li{ margin-bottom:5px; }
+.cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-top:12px; }
+.card{ border:1.5px solid var(--g1); border-top:4px solid var(--db); padding:12px 14px; font-size:14px; }
+.card strong{ display:block; color:var(--db); margin-bottom:2px; }
+.lista{ list-style:none; margin:12px 0 0; padding:0; }
+.lista li{ display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--g1); font-size:14px; }
+.lista li:last-child{ border-bottom:none; }
+.lista .pos{ flex:0 0 auto; width:22px; height:22px; border-radius:50%; border:1.5px solid var(--db); color:var(--db); font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+.lista strong{ color:var(--db); }
+.tbl{ overflow-x:auto; margin-top:10px; }
+table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+th{ text-align:left; color:var(--g3); font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:8px 10px; border-bottom:1px solid var(--db); }
+td{ padding:9px 10px; border-bottom:1px solid var(--g1); vertical-align:top; }
+td:first-child{ font-weight:700; color:var(--db); }
+.tag{ display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; }
+.tag.ok{ background:#D9EAD3; color:#1E4620; }
+.tag.pend{ background:#F4C7C3; color:#9C0006; }
+.footer{ margin-top:36px; padding-top:8px; border-top:1px solid var(--g1); display:flex; justify-content:space-between; gap:16px; font-size:11px; color:var(--g4); flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<div class="page">
+    <div class="logo"><img src="data:image/png;base64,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" alt="Volvo"></div>
+    <div class="label">VTLA | Volvo Academy · Guia</div>
+    <h1>Criador de usuários</h1>
+    <div class="sub">Como usar o script em Python que cadastra usuários na Volvo Academy: preparar o computador, colar os dados, escolher o tipo de usuário e resolver os erros mais comuns.</div>
+
+    <div class="step">
+        <div class="step-head"><div class="n">1</div><h2>Prepare o computador</h2></div>
+        <div class="cards">
+            <div class="card"><strong>Python 3</strong>Instalado e funcionando no terminal.</div>
+            <div class="card"><strong>Outlook clássico</strong>Aberto, com acesso à caixa funcional. O Novo Outlook não é compatível.</div>
+            <div class="card"><strong>Microsoft Edge</strong>Com o WebDriver da mesma versão do navegador.</div>
+            <div class="card"><strong>Acesso de administrador</strong>Usuário e senha da Volvo Academy.</div>
+        </div>
+        <h3>Instale as dependências</h3>
+<pre><code>pip install -r requirements.txt
+pip install pywin32</code></pre>
+        <h3>Crie o arquivo .env na pasta do script</h3>
+<pre><code>usuarioadm=seu.usuario
+senha=sua_senha
+caixa_funcional=dc@volvo.com
+assunto_email=Criação de Usuário
+arquivo_registro=%USERPROFILE%\Volvo Group\NOME DO SITE - Documentos\Criador de Usuarios\registro_usuarios.csv
+navegador_visivel=sim
+confirmar_usuario=sim
+confirmar_email=sim
+confirmar_salvar=sim</code></pre>
+        <div class="hint"><strong>caixa_funcional</strong>: e-mail ou nome da caixa como aparece no Outlook. Em branco, o script lê a sua Caixa de Entrada. <strong>assunto_email</strong>: assunto enviado pelo Power Automate. <strong>arquivo_registro</strong> (opcional): onde fica o registro dos usuários criados. Ele fica no SharePoint, sincronizado pelo OneDrive, para toda a equipe usar o mesmo arquivo. Em cada computador, abra a pasta no SharePoint e clique em <strong>Sincronizar</strong>. Como o caminho usa %USERPROFILE%, o mesmo .env funciona para todos.</div>
+        <div class="box warn"><strong>Segurança.</strong> Nunca envie o arquivo .env para o repositório nem compartilhe por e-mail. Inclua-o no .gitignore.</div>
+    </div>
+
+    <div class="step">
+        <div class="step-head"><div class="n">2</div><h2>Organize os dados do usuário</h2></div>
+        <div class="hint">No modo e-mail, os dados vêm do corpo enviado pelo Power Automate. O valor pode estar na mesma linha do rótulo ou na linha de baixo. No modo manual, use <strong>Campo: valor</strong>. A ordem não importa, e acentos ou maiúsculas no nome do campo são ignorados.</div>
+<pre><code>Nome: João Silva
+Email: joao.silva@volvo.com
+Telefone: (41) 99999-9999
+ID Volvo/CPF: A123456
+Gestor: Carlos Souza
+E-mail do Gestor: carlos.souza@volvo.com
+Data de admissão: 2026-06-01
+Setor: Engenharia de Manutenção
+Cargo anterior: Analista
+Data de mudança de cargo: 2026-10-01</code></pre>
+        <div class="box err"><strong>Formato das datas.</strong> O Forms envia as datas em AAAA-MM-DD, e o script converte para DD/MM/AAAA. No modo manual, use o mesmo formato do Forms.</div>
+        <div class="tbl"><table>
+            <tr><th>Campo</th><th>Rótulos aceitos</th><th>O script faz</th></tr>
+            <tr><td>Nome</td><td>nome, nome completo, full name, nombre</td><td>Minúsculas, sem acentos</td></tr>
+            <tr><td>E-mail</td><td>email, e-mail, correo electronico</td><td>Minúsculas</td></tr>
+            <tr><td>Telefone</td><td>telefone, celular, phone, numero</td><td>Só números; tira o 0 inicial e o 9 extra do celular</td></tr>
+            <tr><td>ID Volvo/CPF</td><td>id volvo/cpf, cpf, volvo id, id volvo</td><td>Minúsculas</td></tr>
+            <tr><td>Gestor</td><td>gestor, gestor imediato, manager, supervisor</td><td>Minúsculas, sem acentos</td></tr>
+            <tr><td>E-mail do gestor</td><td>email do gestor, email gestor, manager email</td><td>Minúsculas</td></tr>
+            <tr><td>Data de admissão</td><td>data de admissao, admissao</td><td>Converte para DD/MM/AAAA</td></tr>
+            <tr><td>Setor</td><td>setor, departamento, area</td><td>Opcional</td></tr>
+            <tr><td>Mudança de cargo</td><td>data de mudanca de cargo, mudanca de cargo</td><td>Opcional; converte para DD/MM/AAAA</td></tr>
+        </table></div>
+    </div>
+
+    <div class="step">
+        <div class="step-head"><div class="n">3</div><h2>Execute o script</h2></div>
+<div class="hint">Dê dois cliques em <strong>Criar Usuarios.bat</strong>, na pasta do projeto, ou rode no terminal:</div>
+<pre><code>python main.py</code></pre>
+        <div class="box info"><strong>Switches do .env.</strong> Com <strong>navegador_visivel=nao</strong>, o Edge roda oculto e o formulário preenchido é mostrado no terminal. Com <strong>confirmar_usuario</strong>, <strong>confirmar_email</strong> ou <strong>confirmar_salvar</strong> iguais a nao, a pergunta correspondente é pulada. Avisos de duplicado continuam sendo perguntados.</div>
+        <div class="cards">
+            <div class="card"><strong>1 · Ler e-mails</strong>Busca na caixa funcional os e-mails cujo assunto começa com "Criação de Usuário" e que ainda não foram processados, do mais antigo para o mais novo.</div>
+            <div class="card"><strong>2 · Colar dados</strong>Modo manual: cole o texto e pressione ENTER duas vezes. Permite cadastrar vários em sequência.</div>
+        </div>
+        <ul class="lista">
+            <li><span class="pos">1</span><div><strong>Escolha o modo</strong> (1 ou 2). O Edge abre e faz login uma única vez.</div></li>
+            <li><span class="pos">2</span><div><strong>Confira o resumo "DADOS LIDOS"</strong> de cada e-mail. Responda c para cadastrar, p para pular ou e para encerrar.</div></li>
+            <li><span class="pos">3</span><div><strong>Confirme o usuário sugerido</strong> (nome.sobrenome). ENTER ou s aceita; n permite digitar outro.</div></li>
+            <li><span class="pos">4</span><div><strong>Escolha o tipo de usuário</strong> de 1 a 3 e, se pedido, o país (veja o passo 4).</div></li>
+            <li><span class="pos">5</span><div><strong>Aguarde o preenchimento</strong> e revise o formulário na tela.</div></li>
+            <li><span class="pos">6</span><div><strong>Salvar?</strong> s salva; n deixa o usuário sem salvar e segue para o próximo.</div></li>
+            <li><span class="pos">7</span><div><strong>E-mail processado.</strong> Se o usuário for criado, o e-mail vai para a pasta 10. Usuários Processados. Sem permissão para mover, recebe a categoria "Usuário criado".</div></li>
+        </ul>
+        <div class="box warn"><strong>E-mails confidenciais.</strong> O script não consegue ler e-mails protegidos. A confidencialidade deve ficar desligada no fluxo do Power Automate.</div>
+        <div class="box info"><strong>Senha temporária.</strong> Cada usuário recebe uma senha aleatória de 10 caracteres, com maiúscula, minúscula, número e caractere especial. A opção "Enviar senha por e-mail" é marcada automaticamente, e a senha não é guardada em nenhum lugar.</div>
+        <div class="box ok"><strong>Registro e duplicados.</strong> Cada usuário criado é gravado em registro_usuarios.csv. Antes de preencher, o script confere nesse arquivo se o e-mail, o ID Volvo/CPF ou o nome de usuário já foram usados e avisa. Para consultar, abra o arquivo pelo navegador, no SharePoint. Se ele estiver aberto no Excel do computador, a gravação falha.</div>
+    </div>
+
+    <div class="step">
+        <div class="step-head"><div class="n">4</div><h2>Escolha o tipo de usuário</h2></div>
+        <div class="box ok"><strong>Automático para e-mails Volvo.</strong> Se o e-mail terminar em @volvo.com ou @consultant.volvo.com, o script define sozinho o cargo BRA – Colaborador Volvo Brasil e o nível Volvo Fábrica, sem perguntar.</div>
+        <div class="hint">Para os demais e-mails, o script pergunta o tipo. Ele seleciona o <strong>cargo</strong> e, em seguida, o <strong>nível</strong> na árvore da Volvo Academy. O campo de nível só é liberado depois que o cargo é escolhido. A filial exata não é preenchida.</div>
+        <div class="cards">
+            <div class="card"><strong>1 · Colaborador Volvo Brasil</strong>Cargo BRA – Colaborador Volvo Brasil · Nível Volvo Fábrica</div>
+            <div class="card"><strong>2 · Private Importers</strong>Cargo PIS - Colaborador Volvo Private Importers · Nível: país do PI</div>
+            <div class="card"><strong>3 · Market Company</strong>Cargo do país · Nível: país</div>
+        </div>
+        <h3>Private Importers (opção 2)</h3>
+        <div class="tbl"><table>
+            <tr><th>Código</th><th>Nível</th><th>Código</th><th>Nível</th></tr>
+            <tr><td>0</td><td>PRIVATE IMPORTER (genérico)</td><td>8</td><td>Guyana</td></tr>
+            <tr><td>1</td><td>Bolivia</td><td>9</td><td>Honduras</td></tr>
+            <tr><td>2</td><td>Colômbia Trucks</td><td>10</td><td>Jamaica</td></tr>
+            <tr><td>3</td><td>Costa Rica</td><td>11</td><td>Nicaragua</td></tr>
+            <tr><td>4</td><td>Cuba</td><td>12</td><td>Panama</td></tr>
+            <tr><td>5</td><td>El Salvador</td><td>13</td><td>Paraguai</td></tr>
+            <tr><td>6</td><td>Equador</td><td>14</td><td>República Dominicana</td></tr>
+            <tr><td>7</td><td>Guatemala</td><td>15</td><td>Uruguai</td></tr>
+        </table></div>
+        <h3>Market Company (opção 3)</h3>
+        <div class="tbl"><table>
+            <tr><th>Código</th><th>Cargo</th><th>Nível</th></tr>
+            <tr><td>1</td><td>ARG - Colaborador Volvo Argentina</td><td>ARGENTINA</td></tr>
+            <tr><td>2</td><td>CHI - Colaborador Volvo Chile</td><td>CHILE</td></tr>
+            <tr><td>3</td><td>MEX - Colaborador Volvo Mexico</td><td>MÉXICO</td></tr>
+            <tr><td>4</td><td>PER - Colaborador Volvo Peru</td><td>PERU</td></tr>
+            <tr><td>5</td><td>COL - Colaborador Volvo Colômbia Bus</td><td>COLÔMBIA BUS</td></tr>
+        </table></div>
+        <div class="box info"><strong>Opção inválida?</strong> O script repete a pergunta até receber um código da lista.</div>
+    </div>
+
+    <div class="step">
+        <div class="step-head"><div class="n">5</div><h2>Mensagens e soluções</h2></div>
+        <div class="tbl"><table>
+            <tr><th>Mensagem</th><th>O que fazer</th></tr>
+            <tr><td>Credencial ausente</td><td>Confira se o .env está na pasta do script, com os nomes usuarioadm e senha.</td></tr>
+            <tr><td>O nome não pode estar vazio</td><td>A linha do nome não foi reconhecida. Use o rótulo "Nome:".</td></tr>
+            <tr><td>Usuário já está sendo utilizado</td><td>Digite outro nome de usuário quando pedido (até 5 tentativas).</td></tr>
+            <tr><td>Erros de validação</td><td>Os erros aparecem no terminal e uma print é salva.</td></tr>
+            <tr><td>Nenhum e-mail pendente encontrado</td><td>Confira o assunto e a caixa no .env. O assunto precisa começar com o texto configurado (respostas RE: e ENC: são ignoradas). E-mails já movidos ou com a categoria "Usuário criado" também são ignorados.</td></tr>
+            <tr><td>Não foi possível encontrar a caixa</td><td>Use o e-mail exato da caixa funcional ou o nome como aparece no painel de pastas do Outlook.</td></tr>
+            <tr><td>Login não concluído</td><td>Confira usuarioadm e senha no .env. Uma print erro_login é salva.</td></tr>
+            <tr><td>Não foi possível gravar no registro</td><td>Feche o registro_usuarios.csv no Excel. Os dados aparecem no terminal para anotar.</td></tr>
+            <tr><td>Nível não encontrado na árvore</td><td>O nome do país mudou na plataforma. Atualize a lista no início do script.</td></tr>
+            <tr><td>Nenhum campo visível encontrado</td><td>A página não carregou a tempo ou mudou. Rode de novo; se persistir, revise os seletores.</td></tr>
+        </table></div>
+        <div class="box info"><strong>Onde ficam as prints?</strong> Na pasta prints, ao lado do script, com data e hora no nome. O caminho de cada uma aparece no terminal.</div>
+    </div>
+
+    <div class="step">
+        <div class="step-head"><div class="n">6</div><h2>Pontos de atenção</h2></div>
+        <div class="box warn"><strong>Nome do arquivo.</strong> O README cita Usuarios_Plataforma_VA.py, mas o script atual é main.py.</div>
+        <div class="box warn"><strong>Grafia.</strong> Nome e gestor são gravados sem acentos e em minúsculas. Ajuste no cadastro se precisar da grafia original.</div>
+        <div class="box ok"><strong>Boa prática.</strong> Revise sempre o formulário antes de salvar e teste em homologação depois de mudanças na plataforma.</div>
+    </div>
+
+    <div class="footer"><div>VTLA | Volvo Academy · Criador de usuários</div><div>Autor do script: Caio Muniz Costa</div></div>
+</div>
+</body>
+</html>
