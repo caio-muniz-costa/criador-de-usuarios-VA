@@ -34,7 +34,7 @@ ASSUNTO_EMAIL = (os.getenv("assunto_email") or "Criação de Usuário").strip()
 PASTA_PROCESSADOS = "10. Usuários Processados"  # pasta da caixa funcional
 CATEGORIA_PROCESSADO = "Usuário criado"    # usada se não for possível mover o e-mail
 
-# E-mails desses domínios são sempre "BRA – Colaborador Volvo Brasil"
+# E-mails desses domínios são sempre "BRA - Colaborador Volvo Brasil"
 DOMINIOS_VOLVO = ("@volvo.com", "@consultant.volvo.com")
 
 # Registro dos usuários criados (pode apontar para uma pasta compartilhada no .env)
@@ -377,7 +377,7 @@ def escolher_tipo():
     tipo = escolher("Tipo de usuário: ", ("1", "2", "3"))
 
     if tipo == "1":
-        cargo, nivel = "BRA – Colaborador Volvo Brasil", "Volvo Fábrica"
+        cargo, nivel = "BRA - Colaborador Volvo Brasil", "Volvo Fábrica"
 
     elif tipo == "2":
         print("\nQual o PI?")
@@ -402,7 +402,7 @@ def escolher_tipo():
 def definir_tipo(email):
     """E-mail Volvo = Colaborador Volvo Brasil. Demais: pergunta."""
     if email.endswith(DOMINIOS_VOLVO):
-        cargo, nivel = "BRA – Colaborador Volvo Brasil", "Volvo Fábrica"
+        cargo, nivel = "BRA - Colaborador Volvo Brasil", "Volvo Fábrica"
         print(f"Tipo definido pelo e-mail → Cargo: {cargo} · Nível: {nivel}\n")
         return cargo, nivel
     return escolher_tipo()
