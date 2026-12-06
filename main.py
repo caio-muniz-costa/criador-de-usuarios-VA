@@ -271,30 +271,6 @@ def mostrar_duplicados(achados):
               f" · mesmo {', '.join(motivos)}")
 
 
-def preparar_registro():
-    """
-    Garante que o CSV de registro existe (cria só com o cabeçalho).
-    Se a pasta não existir, provavelmente o SharePoint não está sincronizado.
-    """
-    if ARQUIVO_REGISTRO.exists():
-        print(f"📒 Registro: {ARQUIVO_REGISTRO}")
-        return
-
-    if not ARQUIVO_REGISTRO.parent.exists():
-        print(f"\n⚠️ A pasta do registro não foi encontrada:\n   {ARQUIVO_REGISTRO.parent}")
-        print("   Confira se a pasta do SharePoint está sincronizada e se o caminho no .env está certo.")
-        if escolher("Continuar sem registro compartilhado? (s/n): ", ("s", "n")) != "s":
-            raise SystemExit("Execução cancelada.")
-        return
-
-    try:
-        with open(ARQUIVO_REGISTRO, "w", newline="", encoding="utf-8-sig") as f:
-            csv.DictWriter(f, fieldnames=COLUNAS_REGISTRO, delimiter=";").writeheader()
-        print(f"📒 Registro criado: {ARQUIVO_REGISTRO}")
-    except Exception as e:
-        print(f"⚠️ Não foi possível criar o registro ({e}).")
-
-
 def registrar_usuario(d, usuario, cargo, nivel):
     linha = {
         "data_criacao": datetime.now().strftime("%d/%m/%Y %H:%M"),
@@ -305,6 +281,7 @@ def registrar_usuario(d, usuario, cargo, nivel):
     }
     novo = not ARQUIVO_REGISTRO.exists()
     try:
+        ARQUIVO_REGISTRO.parent.mkdir(parents=True, exist_ok=True)
         with open(ARQUIVO_REGISTRO, "a", newline="", encoding="utf-8-sig") as f:
             escritor = csv.DictWriter(f, fieldnames=COLUNAS_REGISTRO, delimiter=";")
             if novo:
@@ -801,9 +778,7 @@ def main():
     if not SENHA_ADM:
         raise EnvironmentError("❌ Credencial ausente: 'senha' não definida no .env")
 
-    preparar_registro()
-
-    print("\nComo deseja carregar os dados?")
+    print("Como deseja carregar os dados?")
     print(f"1 - Ler e-mails \"{ASSUNTO_EMAIL}\" da {CAIXA_FUNCIONAL or 'minha Caixa de Entrada'}")
     print("2 - Colar os dados manualmente")
     modo = escolher("Opção: ", ("1", "2"))
