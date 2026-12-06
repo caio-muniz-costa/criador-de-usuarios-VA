@@ -75,7 +75,7 @@ Essas credenciais serão utilizadas para realizar o login automaticamente.
 Execute o script:
 
 ```bash
-python Usuarios_Plataforma_VA.py
+python main.py
 ```
 
 O programa solicitará que seja colado um bloco de informações.
@@ -149,7 +149,7 @@ A ordem das informações pode ser alterada, desde que os nomes dos campos perma
 ```text
 CriarUsuariosVA/
 │
-├── Usuarios_Plataforma_VA.py
+├── main.py
 ├── .env
 ├── README.md
 └── requirements.txt
