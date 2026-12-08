@@ -11,7 +11,7 @@ O script lê os pedidos enviados pelo Microsoft Forms (via Power Automate) na ca
 - Leitura automática dos e-mails "Criação de Usuário - (Nome)" no Outlook
 - Modo manual: colar os dados no terminal
 - Login automático e preenchimento de todos os campos do formulário
-- Cargo e nível definidos automaticamente para e-mails `@volvo.com` e `@consultant.volvo.com` (BRA – Colaborador Volvo Brasil · Volvo Fábrica)
+- Cargo e nível definidos automaticamente para e-mails `@volvo.com` e `@consultant.volvo.com` (BRA - Colaborador Volvo Brasil · Volvo Fábrica)
 - Menu de Private Importers e Market Companies para os demais casos
 - Senha temporária aleatória para cada usuário, enviada pela própria plataforma
 - Registro em CSV compartilhado e aviso de duplicados (e-mail, ID Volvo/CPF ou nome de usuário)
@@ -52,7 +52,7 @@ Crie um arquivo `.env` na pasta do projeto. Ele **não** deve ir para o reposit�
 # Obrigatórias
 usuarioadm=seu.usuario
 senha=sua_senha
-arquivo_registro=%USERPROFILE%\Volvo Group\Volvo Academy Brazil - Reference\09. VPS\01. Jornada VPS\01. Kaizens Volvo Academy\Kaizens 2026\Caio Muniz\QK - Criador de Usuários VA - Python\registro_usuarios.csv
+arquivo_registro=%USERPROFILE%\Volvo Group\Volvo Academy Brazil - Reference\01. Materiais Gerais da Área\03. Plataforma - Guias e Tutoriais\03. Criação de Usuários\2. Automação de Criação de usuários\registro_usuarios.csv
 
 # Opcionais (valores padrão entre parênteses)
 caixa_funcional=dc@volvo.com          # (dc@volvo.com)

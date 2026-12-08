@@ -43,8 +43,8 @@ DOMINIOS_VOLVO = ("@volvo.com", "@consultant.volvo.com")
 # Caminho padrão: pasta do projeto no SharePoint (igual para toda a equipe).
 # Pode ser trocado no .env com arquivo_registro=...
 REGISTRO_PADRAO = (
-    r"%USERPROFILE%\Volvo Group\Volvo Academy Brazil - Reference\09. VPS\01. Jornada VPS"
-    r"\01. Kaizens Volvo Academy\Kaizens 2026\Caio Muniz\QK - Criador de Usuários VA - Python"
+    r"%USERPROFILE%\Volvo Group\Volvo Academy Brazil - Reference\01. Materiais Gerais da Área"
+    r"\03. Plataforma - Guias e Tutoriais\03. Criação de Usuários\2. Automação de Criação de usuários"
     r"\registro_usuarios.csv"
 )
 _caminho_registro = os.getenv("arquivo_registro") or REGISTRO_PADRAO
@@ -766,8 +766,15 @@ def preencher_formulario(driver, d, usuario, cargo, nivel, senha):
         preencher_campo_visivel(driver, By.NAME, "custom_fields[data_de_alterao_pa_6183]", d["datamudancacargo"])
 
 
-def repreencher_apos_erro(driver, senha):
-    """Depois de um erro, a plataforma limpa a senha: preenche de novo."""
+def repreencher_apos_erro(driver, senha, cargo, nivel):
+    """Depois de um erro, a plataforma limpa cargo, nível e senha: preenche de novo."""
+    # Cargo (só seleciona de novo se não estiver mais selecionado)
+    if normalizar(cargo) not in normalizar(ler_texto_tela(driver, ".select2-selection__rendered")):
+        selecionar_opcao_visivel(driver, By.CSS_SELECTOR, "span.select2-selection--single", cargo)
+    # Nível
+    if normalizar(ler_texto_tela(driver, ".vue-treeselect__single-value")) != normalizar(nivel):
+        selecionar_nivel(driver, nivel)
+
     preencher_campo_visivel(driver, By.CSS_SELECTOR, '[data-cy="password-user"]', senha)
     preencher_campo_visivel(driver, By.CSS_SELECTOR, '[data-cy="password-confirm"]', senha)
     try:
@@ -778,7 +785,7 @@ def repreencher_apos_erro(driver, senha):
         pass
 
 
-def salvar_formulario(driver, usuario, senha):
+def salvar_formulario(driver, usuario, senha, cargo, nivel):
     """Clica em Salvar. Devolve o nome de usuário criado, ou None se não salvou."""
     max_tentativas = 5
     url_formulario = driver.current_url
@@ -824,7 +831,7 @@ def salvar_formulario(driver, usuario, senha):
             if not novo:
                 return None
             preencher_campo_visivel(driver, By.CSS_SELECTOR, '[data-cy="username"]', novo)
-            repreencher_apos_erro(driver, senha)
+            repreencher_apos_erro(driver, senha, cargo, nivel)
             usuario = novo
             print(f"✅ Username atualizado para: {usuario}")
             continue
@@ -874,7 +881,7 @@ def cadastrar(driver, d):
     else:
         print("Salvando automaticamente (confirmar_salvar=nao)...")
 
-    usuario_criado = salvar_formulario(driver, usuario, senha)
+    usuario_criado = salvar_formulario(driver, usuario, senha, cargo, nivel)
     if not usuario_criado:
         return False
 
