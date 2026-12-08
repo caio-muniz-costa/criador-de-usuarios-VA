@@ -893,6 +893,7 @@ def main():
         raise EnvironmentError("❌ Credencial ausente: 'senha' não definida no .env")
 
     preparar_registro()
+    PASTA_PRINTS.mkdir(exist_ok=True)
 
     print("\nComo deseja carregar os dados?")
     print(f"1 - Ler e-mails \"{ASSUNTO_EMAIL}\" da {CAIXA_FUNCIONAL or 'minha Caixa de Entrada'}")
